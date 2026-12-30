@@ -19,3 +19,6 @@ yarn-error.log*
 
 # Original, unoptimized personal source photographs. Public website assets live in public/images.
 febin-photos/
+
+# Private submitted career applications and resume PDFs
+data/

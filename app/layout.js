@@ -1,6 +1,10 @@
 import "./globals.css";
 import "./brand-polish.css";
 import {
+  contactEmail,
+  founderImageUrl,
+  logoUrl,
+  organizationId,
   personId,
   personName,
   siteDescription,
@@ -10,18 +14,30 @@ import {
   websiteId,
 } from "./site";
 
+const homeTitle = "FEBIVERSE | Creative Technology, Web Development & Digital Solutions";
+
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Febin Sebastian | Web Developer, Video Editor & Digital Creator",
+    default: homeTitle,
     template: "%s | " + siteName,
   },
   description: siteDescription,
   applicationName: siteName,
+  keywords: [
+    "FEBIVERSE",
+    "Febin Sebastian",
+    "creative technology studio",
+    "web development",
+    "digital solutions",
+    "UI/UX design",
+    "Next.js development",
+    "independent digital venture",
+  ],
   alternates: { canonical: "/" },
-  authors: [{ name: personName, url: siteUrl }],
+  authors: [{ name: personName, url: siteUrl + "/about" }],
   creator: personName,
-  publisher: personName,
+  publisher: siteName,
   robots: {
     index: true,
     follow: true,
@@ -37,21 +53,23 @@ export const metadata = {
     type: "website",
     locale: "en_IN",
     siteName,
-    title: personName + " | " + siteName,
+    title: homeTitle,
     description: siteDescription,
     url: "/",
     images: [
       {
-        url: "/images/febin-hero.png",
-        alt: "Portrait of Febin Sebastian",
+        url: logoUrl,
+        width: 512,
+        height: 512,
+        alt: "FEBIVERSE logo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: personName + " | " + siteName,
+    title: homeTitle,
     description: siteDescription,
-    images: ["/images/febin-hero.png"],
+    images: [logoUrl],
   },
   icons: {
     icon: [
@@ -64,22 +82,55 @@ export const metadata = {
   },
 };
 
+export const viewport = {
+  themeColor: "#000000",
+};
+
 export default function RootLayout({ children }) {
-  const personSchema = {
+  const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: siteName,
+        legalName: siteName,
+        url: siteUrl,
+        email: contactEmail,
+        logo: {
+          "@type": "ImageObject",
+          url: logoUrl,
+          width: 512,
+          height: 512,
+        },
+        description: siteDescription,
+        disambiguatingDescription:
+          "FEBIVERSE is an independent creative technology venture founded by Febin Sebastian in India, building modern websites, software, and digital experiences. It is unrelated to the decentralized social networking concept known as the Fediverse.",
+        founder: { "@id": personId },
+        sameAs: socialProfiles,
+        knowsAbout: [
+          "Web development",
+          "Software development",
+          "UI/UX design",
+          "Video editing",
+          "Creative technology",
+          "Digital media",
+        ],
+      },
       {
         "@type": "Person",
         "@id": personId,
         name: personName,
-        alternateName: "Febin",
-        url: siteUrl,
-        image: siteUrl + "/images/febin-hero.png",
-        description: siteDescription,
-        jobTitle: "Student, Web Developer, Video Editor, and Digital Creator",
+        url: siteUrl + "/about",
+        image: founderImageUrl,
+        description:
+          "Founder of FEBIVERSE. Student, developer, and creative technologist building modern web and digital experiences.",
+        jobTitle: "Founder & Creative Technologist",
+        worksFor: { "@id": organizationId },
         knowsAbout: [
           "Web development",
-          "Programming",
+          "Software development",
+          "UI/UX design",
           "Video editing",
           "Digital content creation",
           "Creative technology",
@@ -92,7 +143,8 @@ export default function RootLayout({ children }) {
         url: siteUrl,
         name: siteName,
         description: siteDescription,
-        publisher: { "@id": personId },
+        inLanguage: "en",
+        publisher: { "@id": organizationId },
       },
     ],
   };
@@ -103,7 +155,9 @@ export default function RootLayout({ children }) {
         {children}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
         />
       </body>
     </html>
