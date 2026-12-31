@@ -19,13 +19,11 @@ export default function GrowApplicationForm({
   const openRoles = opportunities.filter(
     (item) => item.acceptingApplications !== false && !item.filled
   );
-  const firstSelectable =
-    openRoles.find((item) => item.id === initialRole)?.id ||
-    openRoles[0]?.id ||
-    "";
+  const initialSelected =
+    openRoles.find((item) => item.id === initialRole)?.id || "";
 
   const INITIAL_FORM = {
-    position: firstSelectable,
+    position: initialSelected,
     fullName: "",
     email: "",
     phone: "",
@@ -41,6 +39,7 @@ export default function GrowApplicationForm({
   };
 
   const fileInputRef = useRef(null);
+  const [step, setStep] = useState(1);
   const [form, setForm] = useState(INITIAL_FORM);
   const [resumeFile, setResumeFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -57,6 +56,34 @@ export default function GrowApplicationForm({
       setForm((prev) => ({ ...prev, position: initialRole }));
     }
   }, [initialRole]);
+
+  const selectedOpportunity =
+    openRoles.find((item) => item.id === form.position) || null;
+
+  const handleContinue = () => {
+    if (!selectedOpportunity) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        position: "Please select a position to continue.",
+      }));
+      return;
+    }
+    setFieldErrors((prev) => {
+      if (!prev.position) return prev;
+      const next = { ...prev };
+      delete next.position;
+      return next;
+    });
+    setSubmitError("");
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBack = () => {
+    setSubmitError("");
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const updateField = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -146,6 +173,10 @@ export default function GrowApplicationForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (step === 1) {
+      handleContinue();
+      return;
+    }
     setSubmitError("");
 
     const errors = validateClient();
@@ -189,11 +220,12 @@ export default function GrowApplicationForm({
   };
 
   const handleReset = () => {
-    setForm(INITIAL_FORM);
+    setForm({ ...INITIAL_FORM, position: "" });
     setResumeFile(null);
     setFieldErrors({});
     setSubmitError("");
     setConfirmation(null);
+    setStep(1);
   };
 
   if (openRoles.length === 0 && !confirmation) {
@@ -264,62 +296,109 @@ export default function GrowApplicationForm({
 
   return (
     <form className="grow-form" onSubmit={handleSubmit} noValidate>
-      <div className="grow-form__block">
-        <div className="grow-form__block-head">
-          <p className="section-label">
-            <span>[ 01 ]</span>PREFERRED OPPORTUNITY
-          </p>
-          <p className="grow-form__hint">
-            Select the track you would like to grow with.
-          </p>
-        </div>
-        <div
-          className="role-selector"
-          role="radiogroup"
-          aria-label="Preferred opportunity"
-        >
-          {opportunities.map((role) => {
-            const isClosed = role.filled || role.acceptingApplications === false;
-            const isSelected = !isClosed && form.position === role.id;
-            return (
-              <button
-                key={role.id}
-                type="button"
-                role="radio"
-                disabled={isClosed}
-                aria-checked={isSelected}
-                className={`role-option ${isSelected ? "is-selected" : ""} ${isClosed ? "is-closed" : ""}`}
-                onClick={() => !isClosed && updateField("position", role.id)}
-              >
-                <div className="role-option__top">
-                  <span className="role-option__number">{role.number}</span>
-                  {isClosed ? (
-                    <span className="status-pill-inline">
-                      {role.filled ? "FILLED" : "CLOSED"}
-                    </span>
-                  ) : (
-                    <span className="role-option__indicator" aria-hidden="true" />
-                  )}
-                </div>
-                <h3>{role.title}</h3>
-                <p>{role.description}</p>
-                <span className="role-option__focus">{role.focus}</span>
-                {role.openings > 0 && !isClosed && (
-                  <span className="role-option__meta">
-                    {role.openings} opening{role.openings > 1 ? "s" : ""}
-                    {role.deadline ? ` · Closes ${role.deadline}` : ""}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        {fieldErrors.position && (
-          <p className="field-error" role="alert">{fieldErrors.position}</p>
-        )}
-      </div>
+      <nav className="grow-steps" aria-label="Application progress">
+        <span className={`grow-steps__item ${step === 1 ? "is-active" : "is-complete"}`}>
+          <span className="grow-steps__index">01</span>
+          <span>Select Position</span>
+        </span>
+        <span className="grow-steps__divider" aria-hidden="true" />
+        <span className={`grow-steps__item ${step === 2 ? "is-active" : ""}`}>
+          <span className="grow-steps__index">02</span>
+          <span>Application Form</span>
+        </span>
+      </nav>
 
-      <div className="grow-form__block glass-panel">
+      {step === 1 ? (
+        <div key="step-1" className="grow-step grow-form__block">
+          <div className="grow-form__block-head">
+            <p className="section-label">
+              <span>[ 01 ]</span>PREFERRED OPPORTUNITY
+            </p>
+            <p className="grow-form__hint">
+              Select the track you would like to grow with.
+            </p>
+          </div>
+          <div
+            className="role-selector"
+            role="radiogroup"
+            aria-label="Preferred opportunity"
+          >
+            {opportunities.map((role) => {
+              const isClosed = role.filled || role.acceptingApplications === false;
+              const isSelected = !isClosed && form.position === role.id;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  role="radio"
+                  disabled={isClosed}
+                  aria-checked={isSelected}
+                  className={`role-option ${isSelected ? "is-selected" : ""} ${isClosed ? "is-closed" : ""}`}
+                  onClick={() => !isClosed && updateField("position", role.id)}
+                >
+                  <div className="role-option__top">
+                    <span className="role-option__number">{role.number}</span>
+                    {isClosed ? (
+                      <span className="status-pill-inline">
+                        {role.filled ? "FILLED" : "CLOSED"}
+                      </span>
+                    ) : (
+                      <span className="role-option__indicator" aria-hidden="true" />
+                    )}
+                  </div>
+                  <h3>{role.title}</h3>
+                  <p>{role.description}</p>
+                  <span className="role-option__focus">{role.focus}</span>
+                  {role.openings > 0 && !isClosed && (
+                    <span className="role-option__meta">
+                      {role.openings} opening{role.openings > 1 ? "s" : ""}
+                      {role.deadline ? ` · Closes ${role.deadline}` : ""}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {fieldErrors.position && (
+            <p className="field-error" role="alert">{fieldErrors.position}</p>
+          )}
+          <div className="grow-step__actions">
+            <p className="grow-step__selection">
+              {selectedOpportunity ? (
+                <>Selected: <strong>{selectedOpportunity.title}</strong></>
+              ) : (
+                "Choose one opportunity to continue."
+              )}
+            </p>
+            <button
+              type="button"
+              className="button-fill"
+              disabled={!selectedOpportunity}
+              onClick={handleContinue}
+            >
+              CONTINUE
+              <ArrowIcon />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div key="step-2" className="grow-step grow-step--form">
+          <input type="hidden" name="position" value={form.position} />
+          <div className="grow-step__topbar glass-panel">
+            <button
+              type="button"
+              className="grow-step__back"
+              onClick={handleBack}
+            >
+              ← BACK TO POSITIONS
+            </button>
+            <div className="grow-step__role">
+              <span>APPLYING FOR</span>
+              <strong>{selectedOpportunity?.title || form.position}</strong>
+            </div>
+          </div>
+
+          <div className="grow-form__block glass-panel">
         <div className="grow-form__block-head">
           <p className="section-label">
             <span>[ 02 ]</span>PERSONAL DETAILS
@@ -614,15 +693,27 @@ export default function GrowApplicationForm({
           Your information and resume are stored privately for review only and
           are never exposed publicly.
         </p>
-        <button
-          type="submit"
-          className="button-fill"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "SUBMITTING APPLICATION..." : "SUBMIT APPLICATION"}
-          {!isSubmitting && <ArrowIcon />}
-        </button>
+        <div className="grow-form__submit-actions">
+          <button
+            type="button"
+            className="button-outline"
+            onClick={handleBack}
+            disabled={isSubmitting}
+          >
+            ← BACK
+          </button>
+          <button
+            type="submit"
+            className="button-fill"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "SUBMITTING APPLICATION..." : "SUBMIT APPLICATION"}
+            {!isSubmitting && <ArrowIcon />}
+          </button>
+        </div>
       </div>
+        </div>
+      )}
     </form>
   );
 }
