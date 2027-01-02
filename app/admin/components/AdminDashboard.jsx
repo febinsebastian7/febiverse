@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { applicationStatusMeta } from "../../site";
 import { ApplicationsOverTimeChart, HorizontalDistribution } from "./AdminCharts";
 
 const APP_STATUSES = ["new", "reviewing", "shortlisted", "interview", "accepted", "rejected"];
@@ -2073,7 +2074,9 @@ export default function AdminDashboard() {
                     }
                   >
                     {APP_STATUSES.map((s) => (
-                      <option key={s} value={s}>{s.toUpperCase()}</option>
+                      <option key={s} value={s}>
+                        {applicationStatusMeta[s]?.label || s.toUpperCase()}
+                      </option>
                     ))}
                   </select>
                   <input
@@ -2129,7 +2132,10 @@ export default function AdminDashboard() {
               <ul className="admin-timeline">
                 {(activeApp.statusHistory || []).map((entry, idx) => (
                   <li key={`${entry.changedAt}-${idx}`}>
-                    <strong style={{ textTransform: "uppercase" }}>{entry.status}</strong> — {entry.note}
+                    <strong>
+                      {applicationStatusMeta[entry.status]?.label || String(entry.status || "").toUpperCase()}
+                    </strong>{" "}
+                    — {entry.note}
                     <time>
                       {formatDateTime(entry.changedAt)} · {entry.changedBy}
                     </time>

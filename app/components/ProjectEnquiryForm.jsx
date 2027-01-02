@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import {
+  INAPPROPRIATE_LANGUAGE_MESSAGE,
+  findInappropriateFields,
+} from "../../lib/contentFilter";
 import { ArrowIcon, CheckCircleIcon } from "./Icons";
 
 const INITIAL = {
@@ -35,6 +39,20 @@ export default function ProjectEnquiryForm({ services = [] }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError("");
+
+    const flagged = findInappropriateFields({
+      name: form.name,
+      company: form.company,
+      service: form.service,
+      budget: form.budget,
+      message: form.message,
+    });
+    if (Object.keys(flagged).length > 0) {
+      setErrors((prev) => ({ ...prev, ...flagged }));
+      setSubmitError(INAPPROPRIATE_LANGUAGE_MESSAGE);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/enquiries", {

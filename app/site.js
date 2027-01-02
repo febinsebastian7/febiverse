@@ -65,3 +65,55 @@ export const applicationWorkflowStatuses = [
   "accepted",
   "rejected",
 ];
+
+export const applicationStatusMeta = {
+  new: {
+    label: "Submitted",
+    description: "Application successfully received.",
+    step: 0,
+  },
+  reviewing: {
+    label: "Under Review",
+    description: "Application is being reviewed.",
+    step: 1,
+  },
+  shortlisted: {
+    label: "Shortlisted",
+    description: "Applicant has been shortlisted.",
+    step: 2,
+  },
+  interview: {
+    label: "Interview",
+    description: "Applicant has progressed to the interview stage.",
+    step: 3,
+  },
+  accepted: {
+    label: "Selected",
+    description: "Applicant has been selected.",
+    step: 4,
+  },
+  rejected: {
+    label: "Not Selected",
+    description: "Application was not successful.",
+    step: -1,
+  },
+};
+
+export const applicationProgressStages = [
+  "new",
+  "reviewing",
+  "shortlisted",
+  "interview",
+  "accepted",
+];
+
+export function getApplicationStatusMeta(status) {
+  const key = String(status || "new").toLowerCase();
+  return (
+    applicationStatusMeta[key] || {
+      label: "Submitted",
+      description: "Application successfully received.",
+      step: 0,
+    }
+  );
+}

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { requireAdminAuth } from "../../../lib/auth";
+import { findInappropriateFields } from "../../../lib/contentFilter";
 import {
   sendApplicantConfirmation,
   sendApplicationNotification,
 } from "../../../lib/email";
 import { checkRateLimit } from "../../../lib/rateLimit";
+import { siteUrl } from "../../site";
 import {
   MAX_RESUME_BYTES,
   createApplication,
@@ -134,10 +136,24 @@ export async function POST(request) {
       }
     }
 
+    // Centralised inappropriate-language validation across all text fields
+    const flaggedFields = findInappropriateFields({
+      fullName,
+      location,
+      institution,
+      areaOfInterest,
+      skills,
+      motivation,
+    });
+    Object.assign(errors, flaggedFields);
+
     if (Object.keys(errors).length > 0) {
       return NextResponse.json(
         {
-          error: "Please review the highlighted fields and try again.",
+          error:
+            Object.keys(flaggedFields).length > 0
+              ? "Please review your response and remove inappropriate language before submitting."
+              : "Please review the highlighted fields and try again.",
           fields: errors,
         },
         { status: 400 }
@@ -183,6 +199,11 @@ export async function POST(request) {
       }
     );
 
+    const trackingUrl = saved.trackingUrl || "";
+    const absoluteTrackingUrl = trackingUrl
+      ? `${siteUrl.replace(/\/$/, "")}${trackingUrl}`
+      : "";
+
     // Send both admin notification and applicant confirmation independently
     // using the saved, validated application record. Failures are logged
     // separately and never invalidate the persisted submission.
@@ -190,7 +211,9 @@ export async function POST(request) {
       sendApplicationNotification(saved).catch((err) => {
         console.error("[applications POST admin email]", err);
       }),
-      sendApplicantConfirmation(saved).catch((err) => {
+      sendApplicantConfirmation(saved, {
+        trackingUrl: absoluteTrackingUrl,
+      }).catch((err) => {
         console.error("[applications POST applicant email]", err);
       }),
     ]);
@@ -204,6 +227,7 @@ export async function POST(request) {
           positionTitle: saved.positionTitle,
           submittedAt: saved.submittedAt,
           status: saved.status,
+          trackingUrl,
         },
       },
       { status: 201 }

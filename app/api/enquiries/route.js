@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { findInappropriateFields } from "../../../lib/contentFilter";
 import { sendEnquiryNotification } from "../../../lib/email";
 import { checkRateLimit } from "../../../lib/rateLimit";
 import { createEnquiry, isValidEmail, isValidPhone } from "../../../lib/store";
@@ -51,9 +52,25 @@ export async function POST(request) {
       errors.message = "Please share a brief description of your project (at least 10 characters).";
     }
 
+    // Centralised inappropriate-language validation across all text fields
+    const flaggedFields = findInappropriateFields({
+      name,
+      company,
+      service,
+      budget,
+      message,
+    });
+    Object.assign(errors, flaggedFields);
+
     if (Object.keys(errors).length > 0) {
       return NextResponse.json(
-        { error: "Please review the highlighted fields.", fields: errors },
+        {
+          error:
+            Object.keys(flaggedFields).length > 0
+              ? "Please review your response and remove inappropriate language before submitting."
+              : "Please review the highlighted fields.",
+          fields: errors,
+        },
         { status: 400 }
       );
     }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminAuth, unauthorizedResponse } from "../../../../../lib/auth";
+import { sendApplicationStatusEmail } from "../../../../../lib/email";
 import {
   deleteApplicationById,
   findApplicationById,
@@ -7,6 +8,7 @@ import {
   toPublicAdminRecord,
   updateApplicationById,
 } from "../../../../../lib/store";
+import { getApplicationStatusMeta } from "../../../../site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,6 +68,8 @@ export async function PATCH(request, context) {
       updates.markReviewed = true;
     }
 
+    const currentBefore = updates.status ? await findApplicationById(id) : null;
+
     const updated = await updateApplicationById(
       id,
       updates,
@@ -73,6 +77,22 @@ export async function PATCH(request, context) {
     );
     if (!updated) {
       return NextResponse.json({ error: "Application not found." }, { status: 404 });
+    }
+
+    // Send applicant status-change email non-blockingly (zero internal notes)
+    if (
+      updates.status &&
+      currentBefore &&
+      currentBefore.status !== updated.status
+    ) {
+      const meta = getApplicationStatusMeta(updated.status);
+      sendApplicationStatusEmail(updated, {
+        statusLabel: meta.label,
+        statusDescription: meta.description,
+        updatedAt: updated.updatedAt,
+      }).catch((err) => {
+        console.error("[admin applications/:id PATCH status email]", err);
+      });
     }
 
     return NextResponse.json({ application: updated });

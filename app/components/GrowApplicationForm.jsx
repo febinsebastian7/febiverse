@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  INAPPROPRIATE_LANGUAGE_MESSAGE,
+  findInappropriateFields,
+} from "../../lib/contentFilter";
 import { applicantStatuses } from "../site";
 import { ArrowIcon, CheckCircleIcon, UploadIcon } from "./Icons";
 
@@ -168,6 +172,15 @@ export default function GrowApplicationForm({
     if (!resumeFile) {
       errors.resume = "Please upload your resume in PDF format.";
     }
+    const flaggedFields = findInappropriateFields({
+      fullName: form.fullName,
+      location: form.location,
+      institution: form.institution,
+      areaOfInterest: form.areaOfInterest,
+      skills: form.skills,
+      motivation: form.motivation,
+    });
+    Object.assign(errors, flaggedFields);
     return errors;
   };
 
@@ -275,9 +288,18 @@ export default function GrowApplicationForm({
           </div>
           <div>
             <span>STATUS</span>
-            <strong>{String(confirmation.status || "new").toUpperCase()}</strong>
+            <strong>SUBMITTED</strong>
           </div>
         </div>
+        {confirmation.trackingUrl && (
+          <div className="grow-confirmation__tracking">
+            <p>Your application has been received successfully.</p>
+            <p>
+              You can always check the status of your application{" "}
+              <a href={confirmation.trackingUrl}>here</a>.
+            </p>
+          </div>
+        )}
         <div className="grow-confirmation__actions">
           <a className="button-fill" href="/">
             BACK TO FEBIVERSE <ArrowIcon />
