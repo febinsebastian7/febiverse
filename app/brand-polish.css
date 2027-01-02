@@ -720,6 +720,7 @@
 
 .grow-confirmation {
   padding: clamp(28px, 4vw, 48px);
+  padding-bottom: clamp(36px, 5vw, 56px);
   border-radius: 14px;
 }
 
@@ -981,6 +982,7 @@
 /* Confirmation tracking notice & dedicated /track/[token] page */
 .grow-confirmation__tracking {
   margin-top: 22px;
+  margin-bottom: clamp(20px, 3vw, 24px);
   padding: 16px 20px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
