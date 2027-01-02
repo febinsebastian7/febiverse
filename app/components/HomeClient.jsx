@@ -7,6 +7,8 @@ import SplitFlapText from "./effects/SplitFlapText";
 import TrueFocus from "./effects/TrueFocus";
 import ScrambledText from "./effects/ScrambledText";
 import ScrollReveal from "./effects/ScrollReveal";
+import ClientReviewsSection from "./ClientReviewsSection";
+import ClientReviewModal from "./ClientReviewModal";
 import {
   ArrowIcon,
   GitHubIcon,
@@ -61,7 +63,7 @@ function HomePageSchema({ description }) {
   );
 }
 
-export default function HomeClient({ settings }) {
+export default function HomeClient({ settings, reviews = [] }) {
   const [navScrolled, setNavScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -460,6 +462,9 @@ export default function HomeClient({ settings }) {
           {/* Seamless top blend from Beams into Plasma */}
           <div className="plasma-top-fade" aria-hidden="true" />
 
+          {/* Client Reviews & Testimonials (Compact Horizontal Carousel) */}
+          <ClientReviewsSection reviews={reviews} />
+
           {/* Services (Compact Cards) */}
           <section className="section services-section" id="services">
             <div className="container">
@@ -664,6 +669,9 @@ export default function HomeClient({ settings }) {
           </footer>
         </div>
       </div>
+
+      {/* Private-by-link submission modal (#client-review) — hidden during normal browsing */}
+      <ClientReviewModal />
     </main>
   );
 }

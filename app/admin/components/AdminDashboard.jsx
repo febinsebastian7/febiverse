@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { applicationStatusMeta } from "../../site";
 import { ApplicationsOverTimeChart, HorizontalDistribution } from "./AdminCharts";
+import AdminReviewsPanel from "./AdminReviewsPanel";
 
 const APP_STATUSES = ["new", "reviewing", "shortlisted", "interview", "accepted", "rejected"];
 const ENQ_STATUSES = ["new", "reviewing", "contacted", "completed"];
@@ -12,6 +13,7 @@ const NAV_ITEMS = [
   { id: "applications", label: "Applications", icon: "users" },
   { id: "opportunities", label: "Opportunities", icon: "briefcase" },
   { id: "enquiries", label: "Project Enquiries", icon: "mail" },
+  { id: "reviews", label: "Client Reviews", icon: "star" },
   { id: "content", label: "Website Content", icon: "layers" },
   { id: "appearance", label: "Appearance", icon: "palette" },
   { id: "settings", label: "Settings", icon: "settings" },
@@ -51,6 +53,13 @@ function NavIcon({ type }) {
       <svg viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+      </svg>
+    );
+  }
+  if (type === "star") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1 6.6 20l1-6.1-4.4-4.3 6.1-.9L12 3.2Z" />
       </svg>
     );
   }
@@ -1219,6 +1228,13 @@ export default function AdminDashboard() {
           )}
 
           {/* ==================== WEBSITE CONTENT ==================== */}
+          {/* ==================== CLIENT REVIEWS ==================== */}
+          {activeTab === "reviews" && (
+            <AdminReviewsPanel
+              onNotify={(message, type) => showToast(message, type === "error")}
+            />
+          )}
+
           {activeTab === "content" && settings && (
             <section className="admin-panel">
               <div className="admin-tabs">
